@@ -169,6 +169,14 @@ public final class Conduit {
     return instance;
   }
 
+  /**
+   * Returns the singleton instance, or {@code null} before {@link #init} has been called (for
+   * example in unit tests that drive proxy handlers without starting the proxy).
+   */
+  public static Conduit getIfInitialised() {
+    return instance;
+  }
+
   /** Returns the singleton instance. Throws if {@link #init} has not been called. */
   public static Conduit get() {
     if (instance == null) {
@@ -610,7 +618,6 @@ public final class Conduit {
     logger.info("[Conduit]   handshake-cache         = {} (TTL {}s)",
         config.isHandshakeCacheEnabled(), config.getHandshakeCacheTtlSeconds());
     logger.info("[Conduit]   neoforge-compat         = {}", config.isNeoforgeCompatMode());
-    logger.info("[Conduit]   legacy-forge-compat     = {}", config.isLegacyForgeCompatMode());
     logger.info("[Conduit]   smart-compression       = {}", config.isSmartCompressionEnabled());
     logger.info("[Conduit]   packet-queue-opt        = {} (depth {})",
         config.isPacketQueueOptEnabled(), config.getPacketQueueMaxDepth());

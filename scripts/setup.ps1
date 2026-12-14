@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 $ScriptDir  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RootDir    = Split-Path -Parent $ScriptDir
 $UpstreamRepo   = "https://github.com/GemstoneGG/Velocity-CTD.git"
-$UpstreamBranch = "libdeflate"
+$UpstreamBranch = "dev/4.0.0"
 $UpstreamDir    = Join-Path $RootDir ".upstream-velocity"
 
 Write-Host "==> Conduit setup"

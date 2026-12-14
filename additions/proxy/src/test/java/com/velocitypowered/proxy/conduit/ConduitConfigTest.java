@@ -46,13 +46,16 @@ class ConduitConfigTest {
   }
 
   @Test
-  void loadsPinnedVersionRange() throws Exception {
+  void versionRangeComesFromVelocityToml() throws Exception {
+    Files.writeString(tempDir.resolve("velocity.toml"),
+        """
+        minimum-version = "1.21.11"
+        maximum-version = "1.21.11"
+        """);
     Files.writeString(tempDir.resolve("conduit.toml"),
         """
         [versions]
         enabled = true
-        minimum = "1.21.11"
-        maximum = "1.21.11"
         """);
 
     ConduitConfig config = ConduitConfig.load(tempDir);
@@ -61,6 +64,22 @@ class ConduitConfigTest {
     assertTrue(config.getVersionPolicy().isSingleVersion());
     assertEquals("1.21.11", config.getVersionPolicy().getVersionsLabel());
     assertEquals("Conduit 1.21.11", config.getVersionPolicy().pingVersionName());
+  }
+
+  @Test
+  void velocityDefaultRangeRestrictsNothing() throws Exception {
+    Files.writeString(tempDir.resolve("velocity.toml"),
+        """
+        minimum-version = "1.7.2"
+        maximum-version = "unbounded"
+        """);
+    Files.writeString(tempDir.resolve("conduit.toml"),
+        """
+        [versions]
+        enabled = true
+        """);
+
+    assertFalse(ConduitConfig.load(tempDir).getVersionPolicy().isEnabled());
   }
 
   @Test
@@ -92,7 +111,8 @@ class ConduitConfigTest {
 
   @Test
   void allowListTakesPrecedenceOverAnInvertedRange() throws Exception {
-    // The range is ignored outright when a list is given, so it is not validated either.
+    // An old conduit.toml range is ignored outright when a list is given, so it is not validated
+    // either; the migration drops it without writing anything to velocity.toml.
     Files.writeString(tempDir.resolve("conduit.toml"),
         """
         [versions]
@@ -103,10 +123,11 @@ class ConduitConfigTest {
         """);
 
     assertEquals("1.21.11", ConduitConfig.load(tempDir).getVersionPolicy().getVersionsLabel());
+    assertFalse(Files.exists(tempDir.resolve("velocity.toml")));
   }
 
   @Test
-  void rejectsUnknownConfiguredVersion() throws Exception {
+  void rejectsUnknownVersionInAnOldActiveRange() throws Exception {
     Files.writeString(tempDir.resolve("conduit.toml"),
         """
         [versions]
@@ -118,7 +139,7 @@ class ConduitConfigTest {
   }
 
   @Test
-  void rejectsInvertedVersionRange() throws Exception {
+  void rejectsInvertedOldActiveRange() throws Exception {
     Files.writeString(tempDir.resolve("conduit.toml"),
         """
         [versions]

@@ -8,7 +8,7 @@ profiling all ship in the jar and are configured from one file. Modded-client su
 known-packs limit, handshake caching, NeoForge and Forge handling — is a first-class part of that,
 not the whole of it.
 
-It is built directly on Velocity-CTD `libdeflate`, keeps CTD's Redis, queue, command, and LuckPerms
+It is built directly on Velocity-CTD `dev/4.0.0`, keeps CTD's Redis, queue, command, and LuckPerms
 integration work, stays compatible with existing Velocity plugins and your existing `velocity.toml`,
 and targets Paper, Spigot, Fabric, Forge, and NeoForge backends.
 
@@ -64,7 +64,7 @@ Running the network, not just booting it.
 | Feature | Description |
 |---------|-------------|
 | **Maintenance mode** | `/conduit maintenance on/off/status` closes the network to non-exempt players with a custom kick message and maintenance MOTD. Bypass via permission or username allow-list; state survives restarts. Replaces standalone Maintenance plugins. |
-| **Version gate** | Pin the Minecraft versions your network accepts via `conduit.toml → [versions]` — a contiguous range, or an explicit list of individual versions for a set with gaps in it. Accepted clients see the normal MOTD, ping, and player count; others get the vanilla "incompatible version" server-list entry labelled with your supported versions, and a join attempt is refused with a message naming them. |
+| **Version gate** | Pin the Minecraft versions your network accepts via `conduit.toml → [versions]` — velocity.toml's `minimum-version`/`maximum-version` range, or an explicit list of individual versions for a set with gaps in it. Accepted clients see the normal MOTD, ping, and player count; others get the vanilla "incompatible version" server-list entry labelled with your supported versions, and a join attempt is refused with a message naming them. |
 | **Backend health checking** | Pings all registered backends on a configurable interval and marks unhealthy servers so they are skipped by fallback routing. Hysteresis (3 failures down, 2 successes up by default) keeps one missed ping — a long GC pause is enough — from flapping a backend out of routing. |
 | **Backend draining** | `/conduit drain <server>` closes a backend to new players and moves the ones already on it to a routable server, then `/conduit undrain <server>` reopens it — the rolling-restart workflow, without editing config or kicking anyone. Staff holding `conduit.drain.bypass` can still join a draining server and are never moved off it, so you can watch the restart from inside. |
 | **Fallback routing** | When a player loses their server — kicked, the backend died under them, or their very first connection on login could not be reached — Conduit sends them to the first entry in `fallback-servers` that is registered, healthy, and not draining, instead of letting them be disconnected. Velocity's own `try` list is respected first and only overridden when the server it picked is one Conduit knows is down. A player who still holds a seat on their current server is left where they are, and repeated bounces fall back to a plain disconnect rather than looping. |
@@ -142,7 +142,7 @@ cd conduit
 
 ```powershell
 # Fetch new upstream commits, then re-run setup
-git -C .upstream-velocity fetch origin libdeflate
+git -C .upstream-velocity fetch origin dev/4.0.0
 git -C .upstream-velocity checkout FETCH_HEAD
 .\scripts\setup.ps1
 ```
@@ -160,9 +160,8 @@ handshake-cache          = true
 handshake-cache-ttl      = 300      # seconds
 handshake-timeout-ms     = 30000
 neoforge-compat          = true
-legacy-forge-compat      = true
-announce-modded-in-ping  = false
 log-mod-handshakes       = false
+# Legacy Forge handling and Forge in the ping are velocity.toml's disable-forge / announce-forge.
 
 [network]
 write-buffer-high-watermark        = 2097152   # 2 MiB
@@ -234,9 +233,8 @@ allowlist       = []        # usernames always allowed in during maintenance
 [versions]
 enabled            = false      # opt-in; false accepts every version the proxy supports
 allow              = []         # e.g. ["1.21", "1.21.1", "1.21.11"] — exact versions, gaps allowed;
-                                # when non-empty this is the whole accepted set (minimum/maximum ignored)
-minimum            = "1.21.11"  # range mode: version name or protocol number; "" for no lower bound
-maximum            = "1.21.11"  # set equal to minimum to pin one exact version
+                                # when non-empty this is the whole accepted set; otherwise the range is
+                                # velocity.toml's minimum-version / maximum-version
 ping-version-name  = "Conduit {versions}"  # server-list label shown to out-of-range clients
 kick-message       = "<red>This network only allows players to join on version <white>{versions}</white>."
 kick-message-range = "<red>This network only allows players to join on versions <white>{versions}</white>."

@@ -20,6 +20,7 @@ package com.velocitypowered.proxy.conduit;
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.electronwill.nightconfig.core.io.ParsingException;
+import com.electronwill.nightconfig.toml.TomlFormat;
 import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.proxy.conduit.health.BackendHealthChecker;
 import com.velocitypowered.proxy.conduit.network.ConnectionThrottler;
@@ -67,8 +68,6 @@ public final class ConduitConfig {
   private final int handshakeCacheTtlSeconds;
   private final int moddedHandshakeTimeoutMs;
   private final boolean neoforgeCompatMode;
-  private final boolean legacyForgeCompatMode;
-  private final boolean announceModdedInPing;
   private final boolean logModHandshakes;
 
   // ── Network section ───────────────────────────────────────────────────────
@@ -179,8 +178,6 @@ public final class ConduitConfig {
     this.handshakeCacheTtlSeconds = b.handshakeCacheTtlSeconds;
     this.moddedHandshakeTimeoutMs = b.moddedHandshakeTimeoutMs;
     this.neoforgeCompatMode = b.neoforgeCompatMode;
-    this.legacyForgeCompatMode = b.legacyForgeCompatMode;
-    this.announceModdedInPing = b.announceModdedInPing;
     this.logModHandshakes = b.logModHandshakes;
 
     this.writeBufferHighWatermark = b.writeBufferHighWatermark;
@@ -301,6 +298,8 @@ public final class ConduitConfig {
     // their defaults, without touching values the operator already set. A freshly-extracted file
     // is already complete, so this is a no-op on first run.
     if (file.getFileName().toString().equals("conduit.toml")) {
+      // Options that duplicated velocity.toml move there first, before either file is read.
+      VelocityTomlMigration.migrate(file, configDir.resolve("velocity.toml"));
       ConduitConfigMigrator.migrate(file);
     }
 
@@ -313,7 +312,7 @@ public final class ConduitConfig {
       } catch (ParsingException malformed) {
         throw new IllegalArgumentException(describeParseFailure(file, malformed), malformed);
       }
-      ConduitConfig cfg = fromToml(toml);
+      ConduitConfig cfg = fromToml(toml, readVelocityVersionRange(configDir));
       if (applyLiveValues) {
         cfg.applyLiveValues();
       }
@@ -354,7 +353,29 @@ public final class ConduitConfig {
     return load(configDir, false);
   }
 
-  private static ConduitConfig fromToml(CommentedConfig toml) {
+  /**
+   * Reads velocity.toml's {@code minimum-version} / {@code maximum-version}, which bound the
+   * {@code [versions]} gate. A missing or unreadable velocity.toml means "no range" here; Velocity
+   * reports its own file's problems when it loads it.
+   */
+  private static ProtocolVersion[] readVelocityVersionRange(Path configDir) {
+    Path velocity = configDir.resolve("velocity.toml");
+    if (!Files.exists(velocity)) {
+      return new ProtocolVersion[2];
+    }
+    try (java.io.Reader reader = Files.newBufferedReader(velocity)) {
+      CommentedConfig config = TomlFormat.instance().createParser().parse(reader);
+      Object min = config.get("minimum-version");
+      Object max = config.get("maximum-version");
+      return new ProtocolVersion[] {
+          VersionPolicy.fromVelocityMinimum(min == null ? null : String.valueOf(min)),
+          VersionPolicy.fromVelocityMaximum(max == null ? null : String.valueOf(max))};
+    } catch (IOException | ParsingException e) {
+      return new ProtocolVersion[2];
+    }
+  }
+
+  private static ConduitConfig fromToml(CommentedConfig toml, ProtocolVersion[] velocityRange) {
     Builder b = new Builder();
 
     CommentedConfig modded = toml.get("modded");
@@ -364,8 +385,6 @@ public final class ConduitConfig {
       b.handshakeCacheTtlSeconds = modded.getIntOrElse("handshake-cache-ttl", 300);
       b.moddedHandshakeTimeoutMs = modded.getIntOrElse("handshake-timeout-ms", 30000);
       b.neoforgeCompatMode = modded.getOrElse("neoforge-compat", true);
-      b.legacyForgeCompatMode = modded.getOrElse("legacy-forge-compat", true);
-      b.announceModdedInPing = modded.getOrElse("announce-modded-in-ping", false);
       b.logModHandshakes = modded.getOrElse("log-mod-handshakes", false);
     }
 
@@ -443,10 +462,9 @@ public final class ConduitConfig {
       b.versionPolicy = new VersionPolicy(
           versions.getOrElse("enabled", false),
           parseVersionList(versions.getOrElse("allow", Collections.emptyList())),
-          VersionPolicy.parseVersion("versions.minimum",
-              asVersionString(versions.get("minimum"))),
-          VersionPolicy.parseVersion("versions.maximum",
-              asVersionString(versions.get("maximum"))),
+          // The range is velocity.toml's minimum-version / maximum-version.
+          velocityRange[0],
+          velocityRange[1],
           versions.getOrElse("ping-version-name", DEFAULT_PING_VERSION_NAME),
           versions.getOrElse("kick-message", DEFAULT_VERSION_KICK_MESSAGE),
           versions.getOrElse("kick-message-range", DEFAULT_VERSION_KICK_MESSAGE_RANGE));
@@ -624,13 +642,6 @@ public final class ConduitConfig {
             + " 'namespace:path' — got '" + channel + "'");
       }
     }
-    if (b.versionPolicy.getAllowed().isEmpty()
-        && b.versionPolicy.getMinimum() != null && b.versionPolicy.getMaximum() != null
-        && b.versionPolicy.getMinimum().greaterThan(b.versionPolicy.getMaximum())) {
-      throw new IllegalArgumentException("conduit.toml: versions.minimum ("
-          + b.versionPolicy.getMinimum().getVersionIntroducedIn() + ") must be <= versions.maximum ("
-          + b.versionPolicy.getMaximum().getMostRecentSupportedVersion() + ")");
-    }
     String action = b.channelGuardAction;
     if (action == null
         || !(action.equalsIgnoreCase("drop")
@@ -712,16 +723,6 @@ public final class ConduitConfig {
   /** Returns whether NeoForge compatibility mode is active. */
   public boolean isNeoforgeCompatMode() {
     return neoforgeCompatMode;
-  }
-
-  /** Returns whether Legacy Forge (FML1/FML2) compatibility mode is active. */
-  public boolean isLegacyForgeCompatMode() {
-    return legacyForgeCompatMode;
-  }
-
-  /** Returns whether modded status is advertised in the server list ping. */
-  public boolean isAnnounceModdedInPing() {
-    return announceModdedInPing;
   }
 
   /** Returns whether mod handshake packets are logged. */
@@ -1154,8 +1155,6 @@ public final class ConduitConfig {
     int handshakeCacheTtlSeconds = 300;
     int moddedHandshakeTimeoutMs = 30000;
     boolean neoforgeCompatMode = true;
-    boolean legacyForgeCompatMode = true;
-    boolean announceModdedInPing = false;
     boolean logModHandshakes = false;
 
     int writeBufferHighWatermark = 2 << 20;

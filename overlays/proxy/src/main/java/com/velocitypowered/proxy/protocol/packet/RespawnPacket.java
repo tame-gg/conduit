@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2018-2026 Velocity Contributors
+ * Copyright (C) 2018-2023 Velocity Contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -31,35 +31,24 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 public class RespawnPacket implements MinecraftPacket {
 
   private int dimension;
-
-  private long partialHashedSeed;
-
+  private long partialHashedSeed; // 1.15-26.3
   private short difficulty;
-
-  private short gamemode;
-
+  private int gamemode;
   private String levelType = "";
-
-  private byte dataToKeep;
-
-  private DimensionInfo dimensionInfo;
-
-  private short previousGamemode;
-
-  private CompoundBinaryTag currentDimensionData;
-
-  private @Nullable Pair<String, Long> lastDeathPosition;
-
-  private int portalCooldown;
-
-  private int seaLevel;
+  private byte dataToKeep; // 1.16+
+  private DimensionInfo dimensionInfo; // 1.16-1.16.1
+  private int previousGamemode; // 1.16+
+  private CompoundBinaryTag currentDimensionData; // 1.16.2+
+  private @Nullable Pair<String, Long> lastDeathPosition; // 1.19+
+  private int portalCooldown; // 1.20+
+  private int seaLevel; // 1.21.2+
 
   public RespawnPacket() {
   }
 
-  public RespawnPacket(int dimension, long partialHashedSeed, short difficulty, short gamemode,
+  public RespawnPacket(int dimension, long partialHashedSeed, short difficulty, int gamemode,
                        String levelType, byte dataToKeep, DimensionInfo dimensionInfo,
-                       short previousGamemode, CompoundBinaryTag currentDimensionData,
+                       int previousGamemode, CompoundBinaryTag currentDimensionData,
                        @Nullable Pair<String, Long> lastDeathPosition, int portalCooldown,
                        int seaLevel) {
     this.dimension = dimension;
@@ -77,19 +66,11 @@ public class RespawnPacket implements MinecraftPacket {
   }
 
   public static RespawnPacket fromJoinGame(JoinGamePacket joinGame) {
-    return new RespawnPacket(
-        joinGame.getDimension(),
-        joinGame.getPartialHashedSeed(),
-        joinGame.getDifficulty(),
-        joinGame.getGamemode(),
-        joinGame.getLevelType(),
-        (byte) 0,
-        joinGame.getDimensionInfo(),
-        joinGame.getPreviousGamemode(),
-        joinGame.getCurrentDimensionData(),
-        joinGame.getLastDeathPosition(),
-        joinGame.getPortalCooldown(),
-        joinGame.getSeaLevel());
+    return new RespawnPacket(joinGame.getDimension(), joinGame.getPartialHashedSeed(),
+        joinGame.getDifficulty(), joinGame.getGamemode(), joinGame.getLevelType(),
+        (byte) 0, joinGame.getDimensionInfo(), joinGame.getPreviousGamemode(),
+        joinGame.getCurrentDimensionData(), joinGame.getLastDeathPosition(),
+        joinGame.getPortalCooldown(), joinGame.getSeaLevel());
   }
 
   public int getDimension() {
@@ -120,11 +101,11 @@ public class RespawnPacket implements MinecraftPacket {
     this.difficulty = difficulty;
   }
 
-  public short getGamemode() {
+  public int getGamemode() {
     return gamemode;
   }
 
-  public void setGamemode(short gamemode) {
+  public void setGamemode(int gamemode) {
     this.gamemode = gamemode;
   }
 
@@ -144,11 +125,11 @@ public class RespawnPacket implements MinecraftPacket {
     this.dataToKeep = dataToKeep;
   }
 
-  public short getPreviousGamemode() {
+  public int getPreviousGamemode() {
     return previousGamemode;
   }
 
-  public void setPreviousGamemode(short previousGamemode) {
+  public void setPreviousGamemode(int previousGamemode) {
     this.previousGamemode = previousGamemode;
   }
 
@@ -209,25 +190,31 @@ public class RespawnPacket implements MinecraftPacket {
         } else {
           dimensionKey = ProtocolUtils.readString(buf);
         }
-
         levelName = ProtocolUtils.readString(buf);
       }
     } else {
       this.dimension = buf.readInt();
     }
-
     if (version.noGreaterThan(ProtocolVersion.MINECRAFT_1_13_2)) {
       this.difficulty = buf.readUnsignedByte();
     }
-
-    if (version.noLessThan(ProtocolVersion.MINECRAFT_1_15)) {
+    if (version.noLessThan(ProtocolVersion.MINECRAFT_1_15)
+        && version.lessThan(ProtocolVersion.MINECRAFT_26_4)) {
       this.partialHashedSeed = buf.readLong();
     }
-
-    this.gamemode = buf.readByte();
+    if (version.noLessThan(ProtocolVersion.MINECRAFT_26_3)) {
+      this.gamemode = ProtocolUtils.readVarInt(buf);
+    } else {
+      this.gamemode = buf.readByte();
+    }
     if (version.noLessThan(ProtocolVersion.MINECRAFT_1_16)) {
-      this.previousGamemode = buf.readByte();
-      boolean isDebug = buf.readBoolean();
+      if (version.noLessThan(ProtocolVersion.MINECRAFT_26_3)) {
+        this.previousGamemode = ProtocolUtils.readVarInt(buf);
+      } else {
+        this.previousGamemode = buf.readByte();
+      }
+      boolean isDebug = version.lessThan(ProtocolVersion.MINECRAFT_26_4)
+          && buf.readBoolean(); // 1.16-26.3
       boolean isFlat = buf.readBoolean();
       this.dimensionInfo = new DimensionInfo(dimensionKey, levelName, isFlat, isDebug, version);
       if (version.lessThan(ProtocolVersion.MINECRAFT_1_19_3)) {
@@ -238,19 +225,15 @@ public class RespawnPacket implements MinecraftPacket {
     } else {
       this.levelType = ProtocolUtils.readString(buf, 16);
     }
-
     if (version.noLessThan(ProtocolVersion.MINECRAFT_1_19) && buf.readBoolean()) {
       this.lastDeathPosition = Pair.of(ProtocolUtils.readString(buf), buf.readLong());
     }
-
     if (version.noLessThan(ProtocolVersion.MINECRAFT_1_20)) {
       this.portalCooldown = ProtocolUtils.readVarInt(buf);
     }
-
     if (version.noLessThan(ProtocolVersion.MINECRAFT_1_21_2)) {
       this.seaLevel = ProtocolUtils.readVarInt(buf);
     }
-
     if (version.noLessThan(ProtocolVersion.MINECRAFT_1_20_2)) {
       this.dataToKeep = buf.readByte();
     }
@@ -274,19 +257,27 @@ public class RespawnPacket implements MinecraftPacket {
     } else {
       buf.writeInt(dimension);
     }
-
     if (version.noGreaterThan(ProtocolVersion.MINECRAFT_1_13_2)) {
       buf.writeByte(difficulty);
     }
-
-    if (version.noLessThan(ProtocolVersion.MINECRAFT_1_15)) {
+    if (version.noLessThan(ProtocolVersion.MINECRAFT_1_15)
+        && version.lessThan(ProtocolVersion.MINECRAFT_26_4)) {
       buf.writeLong(partialHashedSeed);
     }
-
-    buf.writeByte(gamemode);
+    if (version.noLessThan(ProtocolVersion.MINECRAFT_26_3)) {
+      ProtocolUtils.writeVarInt(buf, this.gamemode);
+    } else {
+      buf.writeByte(this.gamemode);
+    }
     if (version.noLessThan(ProtocolVersion.MINECRAFT_1_16)) {
-      buf.writeByte(previousGamemode);
-      buf.writeBoolean(dimensionInfo.isDebugType());
+      if (version.noLessThan(ProtocolVersion.MINECRAFT_26_3)) {
+        ProtocolUtils.writeVarInt(buf, this.previousGamemode);
+      } else {
+        buf.writeByte(this.previousGamemode);
+      }
+      if (version.lessThan(ProtocolVersion.MINECRAFT_26_4)) { // 1.16-26.3
+        buf.writeBoolean(dimensionInfo.isDebugType());
+      }
       buf.writeBoolean(dimensionInfo.isFlat());
       if (version.lessThan(ProtocolVersion.MINECRAFT_1_19_3)) {
         buf.writeBoolean(dataToKeep != 0);

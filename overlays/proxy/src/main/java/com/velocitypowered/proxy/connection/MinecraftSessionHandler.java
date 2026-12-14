@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2018-2026 Velocity Contributors
+ * Copyright (C) 2018-2023 Velocity Contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,9 @@ import com.velocitypowered.proxy.protocol.packet.AvailableCommandsPacket;
 import com.velocitypowered.proxy.protocol.packet.BossBarPacket;
 import com.velocitypowered.proxy.protocol.packet.BundleDelimiterPacket;
 import com.velocitypowered.proxy.protocol.packet.ClientSettingsPacket;
+import com.velocitypowered.proxy.protocol.packet.ClientboundApplyOptionsPacket;
 import com.velocitypowered.proxy.protocol.packet.ClientboundCookieRequestPacket;
+import com.velocitypowered.proxy.protocol.packet.ClientboundPostEffectsPacket;
 import com.velocitypowered.proxy.protocol.packet.ClientboundSoundEntityPacket;
 import com.velocitypowered.proxy.protocol.packet.ClientboundStopSoundPacket;
 import com.velocitypowered.proxy.protocol.packet.ClientboundStoreCookiePacket;
@@ -61,6 +63,7 @@ import com.velocitypowered.proxy.protocol.packet.ServerLoginPacket;
 import com.velocitypowered.proxy.protocol.packet.ServerLoginSuccessPacket;
 import com.velocitypowered.proxy.protocol.packet.ServerboundCookieResponsePacket;
 import com.velocitypowered.proxy.protocol.packet.ServerboundCustomClickActionPacket;
+import com.velocitypowered.proxy.protocol.packet.ServerboundOptionsAppliedPacket;
 import com.velocitypowered.proxy.protocol.packet.ServerboundPlayerLoadedPacket;
 import com.velocitypowered.proxy.protocol.packet.SetCompressionPacket;
 import com.velocitypowered.proxy.protocol.packet.SpawnEntityPacket;
@@ -108,30 +111,39 @@ public interface MinecraftSessionHandler {
   }
 
   default void handleGeneric(MinecraftPacket packet) {
+
   }
 
   default void handleUnknown(ByteBuf buf) {
+
   }
 
   default void connected() {
+
   }
 
   default void disconnected() {
+
   }
 
   default void activated() {
+
   }
 
   default void deactivated() {
+
   }
 
   default void exception(Throwable throwable) {
+
   }
 
   default void writabilityChanged() {
+
   }
 
   default void readCompleted() {
+
   }
 
   default boolean handle(AvailableCommandsPacket commands) {
@@ -443,6 +455,18 @@ public interface MinecraftSessionHandler {
   }
 
   default boolean handle(ClientboundStopSoundPacket packet) {
+    return false;
+  }
+
+  default boolean handle(ClientboundPostEffectsPacket packet) {
+    return false;
+  }
+
+  default boolean handle(ClientboundApplyOptionsPacket packet) {
+    return false;
+  }
+
+  default boolean handle(ServerboundOptionsAppliedPacket packet) {
     return false;
   }
 }

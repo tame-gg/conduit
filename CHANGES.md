@@ -1,8 +1,60 @@
 # Conduit — Change Log
 
-All changes relative to upstream `GemstoneGG/Velocity-CTD @ libdeflate`.
+All changes relative to upstream `GemstoneGG/Velocity-CTD @ dev/4.0.0`.
 
 ---
+
+## 1.8.1 — Rebased onto Velocity-CTD 4.0.0, and no more settings duplicated from velocity.toml
+
+### Changed — rebased onto upstream `dev/4.0.0`
+
+Upstream deleted the `libdeflate` branch, so a fresh checkout could no longer run
+`scripts/setup.sh`. Conduit now tracks `dev/4.0.0` (`setup.sh`, `setup.ps1`,
+`sync-upstream.sh`, `gradle.properties`). Every overlay was three-way merged from its old base
+(upstream `build-355`) onto `build-433`, so upstream's 4.0.0 work comes along: Minecraft 26.3 and
+26.4, 26.4 login compression, the new console stack, batched client-to-backend flushes, and the
+known-packs duplicate-answer check.
+
+* **26.3 / 26.4:** the packets Conduit registers for its own entity and scoreboard tracking (used
+  by seamless switches) are capped at 26.2, the range they always covered. Without their 26.3+
+  ids they collided with upstream's new packet tables and the proxy could not start. On 26.3+
+  clients those packets are passed through, not tracked, until their ids are added.
+* **Fixed:** while a server switch was in progress, packets forwarded to the server being joined
+  could sit unflushed, because upstream's new once-per-read flush only flushed the connected server.
+  Both are flushed now.
+* **Fixed:** packets held during a switch are written straight to the player if the backend handler
+  is already gone, instead of being dropped. Raw packets held during a switch are replayed too.
+* The read-timeout switch after backend login moved to the login handler, where upstream put it.
+* Upstream dropped its fastutil jar trimming, which retires Conduit's `ObjectArrayList` workaround.
+
+### Build
+
+* Refreshed the bundled plugins after upstream pruned both pinned downloads: LuckPerms 5.5.84 to
+  5.5.96, spark 1.10.185 to 1.10.202.
+
+### Changed — options that velocity.toml already has moved there
+
+Three conduit.toml options repeated a velocity.toml setting. They are gone from conduit.toml, and
+an existing file is migrated on the next start, so an operator's value is kept, not dropped:
+
+| Removed from conduit.toml | Now set in velocity.toml |
+|---|---|
+| `[versions] minimum` / `maximum` | `minimum-version` / `maximum-version` |
+| `[modded] legacy-forge-compat = false` | `disable-forge = true` |
+| `[modded] announce-modded-in-ping = true` | `announce-forge = true` |
+
+* The `[versions]` gate keeps its switch, allow list, server-list label and kick messages; its
+  range is now velocity.toml's. When the gate was on, both ranges were enforced, so the migration
+  writes their intersection to velocity.toml. With the gate off, or an allow list set, the old
+  keys never did anything and are just removed.
+* A range that could not have admitted anyone (an unknown version, an inverted range, or one that
+  does not overlap velocity.toml's) stops startup with a message saying what to fix, and neither
+  file is changed.
+* `legacy-forge-compat` and `announce-modded-in-ping` were read but never acted on. A non-default
+  value now takes effect through Velocity's own settings.
+* A default value is removed without touching velocity.toml. Each removed option leaves a one-line
+  comment in conduit.toml saying where it went; the rest of both files is untouched.
+* `/velocity reload` now updates the gate's range too.
 
 ## 1.8.0 — Correctness pass on flood mitigation, caching, health, and reload
 

@@ -1,3 +1,39 @@
+# Conduit 1.8.1
+
+## Changed
+
+- **Rebuilt on Velocity-CTD 4.0.0.** The upstream branch Conduit was built on was deleted, so
+  Conduit now builds on `dev/4.0.0` and picks up its Minecraft 26.3 and 26.4 support. Conduit's own
+  entity and scoreboard tracking for seamless server switches still covers clients up to 26.2;
+  newer clients connect and play normally, but those packets are not tracked for them yet.
+- **conduit.toml no longer repeats settings that belong in velocity.toml.** Your values are moved
+  automatically on the first start, and a one-line comment marks where each one went:
+
+  | Removed from conduit.toml | Set it in velocity.toml instead |
+  |---|---|
+  | `[versions] minimum` / `maximum` | `minimum-version` / `maximum-version` |
+  | `[modded] legacy-forge-compat = false` | `disable-forge = true` |
+  | `[modded] announce-modded-in-ping = true` | `announce-forge = true` |
+
+  The `[versions]` gate keeps its switch, allow list, server-list label and kick messages; its
+  range now comes from velocity.toml, and `/velocity reload` updates it. If your old range could
+  not have admitted anyone, the proxy stops with a message saying what to fix and changes neither file.
+- **The two Forge options now do something.** `legacy-forge-compat` and `announce-modded-in-ping`
+  were never acted on before. If you had changed them, Velocity's `disable-forge` /
+  `announce-forge` now apply that choice.
+
+## Fixed
+
+- Packets sent while switching servers could be held back instead of reaching the server being
+  joined, and packets held during a switch could be dropped if the old backend was already gone.
+
+## Build
+
+- Bundled LuckPerms 5.5.96 and spark 1.10.202 (the previously pinned downloads were removed
+  upstream).
+
+---
+
 # Conduit 1.8.0
 
 ## Fixed

@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 UPSTREAM_REPO="https://github.com/GemstoneGG/Velocity-CTD.git"
-UPSTREAM_BRANCH="libdeflate"
+UPSTREAM_BRANCH="dev/4.0.0"
 UPSTREAM_DIR="$ROOT_DIR/.upstream-velocity"
 CI_MODE=false
 

@@ -41,8 +41,9 @@ import java.util.stream.Collectors;
  *
  * <p>The accepted set is described in one of two ways. An explicit {@code allow} list names
  * individual versions and is the only way to accept a non-contiguous set (1.8 and 1.21.11 but
- * nothing between them, say). Otherwise a {@code minimum}/{@code maximum} range is used, where both
- * bounds are optional: a policy may pin an exact version ({@code minimum == maximum}), set only a
+ * nothing between them, say). Otherwise a {@code minimum}/{@code maximum} range is used — taken
+ * from velocity.toml's {@code minimum-version} / {@code maximum-version} — where both bounds are
+ * optional: a policy may pin an exact version ({@code minimum == maximum}), set only a
  * floor, only a ceiling, or neither (in which case it accepts everything the proxy itself
  * supports). A non-empty allow list takes precedence over the range. {@link #DISABLED} is the no-op
  * policy used when the feature is switched off.
@@ -133,6 +134,47 @@ public final class VersionPolicy {
         + ProtocolVersion.MAXIMUM_VERSION.getMostRecentSupportedVersion()
         + "' or a protocol number such as '" + ProtocolVersion.MAXIMUM_VERSION.getProtocol()
         + "'. Supported: " + ProtocolVersion.SUPPORTED_VERSION_STRING);
+  }
+
+  /**
+   * Resolves velocity.toml's {@code minimum-version} the way Velocity itself does, as a floor for
+   * the gate. Velocity's lowest supported version (its default, {@code "1.7.2"}) means "no floor".
+   *
+   * @param name the configured {@code minimum-version}, or {@code null} when unset
+   * @return the floor, or {@code null} when there is none
+   */
+  public static ProtocolVersion fromVelocityMinimum(String name) {
+    if (name == null || name.isBlank()) {
+      return null;
+    }
+    ProtocolVersion version = ProtocolVersion.getVersionByName(name.trim());
+    return version == ProtocolVersion.MINIMUM_VERSION ? null : version;
+  }
+
+  /**
+   * Resolves velocity.toml's {@code maximum-version} the way Velocity itself does, as a ceiling for
+   * the gate. {@code "unbounded"} (Velocity's default) means "no ceiling".
+   *
+   * @param name the configured {@code maximum-version}, or {@code null} when unset
+   * @return the ceiling, or {@code null} when there is none
+   */
+  public static ProtocolVersion fromVelocityMaximum(String name) {
+    if (name == null || name.isBlank() || name.trim().equalsIgnoreCase("unbounded")) {
+      return null;
+    }
+    return ProtocolVersion.getVersionByName(name.trim());
+  }
+
+  /**
+   * Returns a copy of this policy with a different version range, keeping everything else.
+   *
+   * @param newMinimum lowest accepted version, or {@code null} for no floor
+   * @param newMaximum highest accepted version, or {@code null} for no ceiling
+   * @return the new policy
+   */
+  public VersionPolicy withRange(ProtocolVersion newMinimum, ProtocolVersion newMaximum) {
+    return new VersionPolicy(enabled, allowed, newMinimum, newMaximum, pingVersionNameTemplate,
+        kickMessageTemplate, kickMessageRangeTemplate);
   }
 
   /** Returns whether this policy restricts anything at all. */

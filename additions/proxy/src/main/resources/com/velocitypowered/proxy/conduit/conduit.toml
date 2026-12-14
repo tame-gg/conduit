@@ -30,11 +30,8 @@ handshake-timeout-ms = 30000
 # Disabling this only makes sense if you run a purely vanilla / Fabric network.
 neoforge-compat = true
 
-# Enable compatibility handling for legacy Forge (FML1/FML2) clients.
-legacy-forge-compat = true
-
-# Include a [MODDED] tag in server list ping responses so launchers can filter.
-announce-modded-in-ping = false
+# Legacy Forge (FML1/FML2) handling and advertising Forge in the server list are
+# velocity.toml settings: `disable-forge` and `announce-forge`.
 
 # Log the full mod list when a modded client connects (verbose; for debugging).
 log-mod-handshakes = false
@@ -285,6 +282,11 @@ allowlist = []
 # Restrict which Minecraft versions may join the network, and advertise that
 # range in the server list.
 #
+# The version range itself is velocity.toml's `minimum-version` and
+# `maximum-version`; this section adds an allow list, the server-list label and
+# the kick messages on top of it. Velocity enforces that range on its own as
+# well — what `enabled` adds is the server-list marking and the messages below.
+#
 # Clients inside the range see the network exactly as before: your normal MOTD,
 # the ping bars, and the live player count. Clients outside it get the vanilla
 # "incompatible version" server-list entry — a red cross instead of the ping
@@ -296,14 +298,17 @@ allowlist = []
 # version this proxy build supports may join.
 enabled = false
 
-# There are two ways to describe which versions you accept: a contiguous range
-# (minimum/maximum, below) or an explicit list of individual versions (`allow`).
-# Both accept a version name ("1.21.11") or a raw protocol number ("774") — the
-# latter is handy for pinning a version this build does not name yet.
+# There are two ways to describe which versions you accept: the contiguous range
+# from velocity.toml (minimum-version / maximum-version) or an explicit list of
+# individual versions (`allow`). `allow` takes a version name ("1.21.11") or a
+# raw protocol number ("774") — the latter is handy for pinning a version this
+# build does not name yet.
 #
 # `allow` lists individual versions and is the only way to accept a set with
 # gaps in it. Order does not matter, and duplicates are ignored. When it is
-# non-empty it is the whole accepted set and minimum/maximum are ignored.
+# non-empty it is the whole accepted set and velocity.toml's range is not used
+# by this gate (Velocity still applies it on its own, so keep the allow list
+# inside it).
 #   allow = ["1.21", "1.21.1", "1.21.11"]   # exactly these three, nothing else
 #   allow = ["1.8", "1.21.11"]              # the classic PvP version and current
 #   allow = ["774"]                          # same as ["1.21.11"], by protocol
@@ -312,13 +317,6 @@ enabled = false
 # message say so ("1.21–1.21.1"). That is Mojang's doing, not a setting: the
 # proxy cannot tell those two clients apart.
 allow = []
-
-# Lowest and highest Minecraft version accepted, inclusive — used when `allow`
-# is empty. Set both to the same value to pin one exact version. Leave a bound
-# blank ("") for "no limit on that end", e.g. minimum = "1.21.4" with
-# maximum = "" allows 1.21.4 and anything newer.
-minimum = "1.21.11"
-maximum = "1.21.11"
 
 # Text shown in the server-list version slot to clients outside the accepted
 # set. This is plain text (the client renders it in red itself), not MiniMessage.

@@ -87,6 +87,6 @@ class OverlayIntegrityTest {
 
     assertTrue(source.contains("isPlayStaySwitch"));
     assertTrue(source.contains("TimeUnit.MILLISECONDS"));
-    assertTrue(source.contains("packet.handle(handler)"));
+    assertTrue(source.contains("minecraftPacket.handle(handler)"));
   }
 }

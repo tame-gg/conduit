@@ -22,9 +22,11 @@ import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.PreLoginEvent;
 import com.velocitypowered.api.event.connection.PreLoginEvent.PreLoginComponentResult;
 import com.velocitypowered.api.event.proxy.ProxyPingEvent;
+import com.velocitypowered.api.event.proxy.ProxyReloadEvent;
 import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.server.ServerPing;
+import com.velocitypowered.proxy.VelocityServer;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -69,8 +71,11 @@ public class VersionGate {
     this.policy = policy == null ? VersionPolicy.DISABLED : policy;
   }
 
+  private volatile ProxyServer proxy;
+
   /** Registers the ping and pre-login listeners on the proxy. */
   public void register(Object plugin, ProxyServer proxy) {
+    this.proxy = proxy;
     proxy.getEventManager().register(plugin, this);
     if (policy.isEnabled()) {
       logger.info("[Conduit] VersionGate registered (allowing {}).", policy.getVersionsLabel());
@@ -87,6 +92,20 @@ public class VersionGate {
   /** Swaps in a freshly loaded policy; takes effect on the next ping or login. */
   public void setPolicy(VersionPolicy policy) {
     this.policy = policy == null ? VersionPolicy.DISABLED : policy;
+  }
+
+  /**
+   * Picks up a changed range after {@code /velocity reload}: the range is velocity.toml's
+   * {@code minimum-version} / {@code maximum-version}, which that command re-reads.
+   */
+  @Subscribe
+  public void onProxyReload(ProxyReloadEvent event) {
+    if (proxy instanceof VelocityServer velocity) {
+      setPolicy(policy.withRange(
+          VersionPolicy.fromVelocityMinimum(velocity.getConfiguration().getMinimumVersion()),
+          VersionPolicy.fromVelocityMaximum(
+              velocity.getConfiguration().getMaximumVersion().orElse(null))));
+    }
   }
 
   /** Marks the server list entry as version-incompatible for clients outside the range. */

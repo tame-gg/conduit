@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2018-2026 Velocity Contributors
+ * Copyright (C) 2025 Velocity Contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -31,7 +31,6 @@ public class ClientboundSoundEntityPacket implements MinecraftPacket {
   private Sound sound;
 
   private @Nullable Float fixedRange;
-
   private int emitterEntityId;
 
   private byte[] prefix = new byte[0];
@@ -134,4 +133,5 @@ public class ClientboundSoundEntityPacket implements MinecraftPacket {
   public void setEmitterEntityId(int emitterEntityId) {
     this.emitterEntityId = emitterEntityId;
   }
+
 }

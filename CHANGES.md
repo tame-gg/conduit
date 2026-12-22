@@ -4,6 +4,26 @@ All changes relative to upstream `GemstoneGG/Velocity-CTD @ dev/4.0.0`.
 
 ---
 
+## 1.8.2 — Minecraft 26.4.1
+
+### Changed — updated to upstream `dev/4.0.0` @ `ff80d68`
+
+* **Minecraft 26.4.1 (protocol 779).** 1.8.1 was built while 26.4.1 was a release candidate and
+  listed it under 26.4's protocol, 778. The final release has its own protocol ID, which 1.8.1 does
+  not know. 26.4 and 26.4.1 are now separate versions, so the `[versions]` allow list and
+  velocity.toml's `minimum-version` / `maximum-version` can tell them apart.
+* The six overlays upstream touched were three-way merged from their old base (`eeb863f`). Upstream
+  work that comes along: PLAY flushes consolidated per event loop iteration, late client settings
+  forwarded during configuration, exact locales preserved when matching translations, and the
+  friendly kick reason exposed on `KickedFromServerEvent`.
+* Conduit's own entity and scoreboard tracking (used by seamless switches) is still capped at 26.2.
+
+### Build
+
+* Upstream replaced its `native` module with [PaperMC/crumple](https://github.com/PaperMC/crumple)
+  for compression and encryption. The module is gone from `settings.gradle.kts` and the setup
+  scripts, which also delete the stale `native/` directory from an existing checkout.
+
 ## 1.8.1 — Rebased onto Velocity-CTD 4.0.0, and no more settings duplicated from velocity.toml
 
 ### Changed — rebased onto upstream `dev/4.0.0`

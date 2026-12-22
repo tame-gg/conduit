@@ -12,7 +12,7 @@ Conduit is a Minecraft **Velocity-CTD** proxy fork built with Gradle on **Java 2
 server/console application (no GUI); test and demo it via the terminal console.
 
 **Generated source tree (important).** Only `overlays/`, `additions/`, `scripts/`, and the root Gradle
-files are tracked. The actual build modules (`api/`, `proxy/`, `native/`, `bootstrap/`,
+files are tracked. The actual build modules (`api/`, `proxy/`, `bootstrap/`,
 `permission-integration/`, `config/`, `build-logic/`, and the `gradlew` wrapper) are `.gitignore`d and
 **materialized by `scripts/setup.sh`**, which shallow-clones upstream Velocity-CTD (cached in
 `.upstream-velocity/`) and then overlays `overlays/` + `additions/` on top. The VM startup/update

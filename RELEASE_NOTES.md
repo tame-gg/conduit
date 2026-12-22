@@ -1,3 +1,19 @@
+# Conduit 1.8.2
+
+## Changed
+
+- **Minecraft 26.4.1 support.** Conduit 1.8.1 was built before 26.4.1 was final and does not
+  recognise the released version's protocol. 26.4.1 clients and servers now work, and 26.4 and
+  26.4.1 count as separate versions in your version settings. If you set `maximum-version` to
+  `26.4` in velocity.toml, or list `26.4` in the `[versions]` allow list, add or raise it to
+  `26.4.1` to let those players in.
+- **Updated to the latest Velocity-CTD.** Packets sent to players during play are flushed together
+  more efficiently, and compression and encryption now use PaperMC's crumple library.
+- Conduit's entity and scoreboard tracking for seamless server switches still covers clients up to
+  26.2; newer clients connect and play normally, but those packets are not tracked for them yet.
+
+---
+
 # Conduit 1.8.1
 
 ## Changed

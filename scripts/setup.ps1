@@ -65,13 +65,17 @@ $excludeFiles = @(
     "HandshakeSessionHandler.java"
 )
 
-foreach ($module in @("api", "native", "proxy", "bootstrap", "permission-integration", "build-logic", "config")) {
+foreach ($module in @("api", "proxy", "bootstrap", "permission-integration", "build-logic", "config")) {
     $src = Join-Path $UpstreamDir $module
     $dst = Join-Path $RootDir $module
     if (Test-Path $src) {
         Mirror-Module -Source $src -Dest $dst -ExcludeFileNames $excludeFiles
     }
 }
+
+# Upstream dropped its native module in favour of PaperMC/crumple; clear the copy older setups left.
+$staleNative = Join-Path $RootDir "native"
+if (Test-Path $staleNative) { Remove-Item -Recurse -Force $staleNative }
 
 # Copy upstream-owned Gradle support files into the generated working tree.
 foreach ($f in @("gradlew", "gradlew.bat", "gradle", "HEADER.txt", "HEADER-CTD.txt")) {

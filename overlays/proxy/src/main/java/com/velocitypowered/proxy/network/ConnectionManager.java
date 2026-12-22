@@ -23,7 +23,6 @@ import com.google.common.collect.Multimap;
 import com.velocitypowered.api.event.proxy.ListenerBoundEvent;
 import com.velocitypowered.api.event.proxy.ListenerCloseEvent;
 import com.velocitypowered.api.network.ListenerType;
-import com.velocitypowered.natives.util.Natives;
 import com.velocitypowered.proxy.VelocityServer;
 import com.velocitypowered.proxy.conduit.Conduit;
 import com.velocitypowered.proxy.conduit.ConduitConfig;
@@ -40,6 +39,7 @@ import io.netty.channel.WriteBufferWaterMark;
 import io.netty.channel.unix.UnixChannelOption;
 import io.netty.util.concurrent.GlobalEventExecutor;
 import io.netty.util.concurrent.MultithreadEventExecutorGroup;
+import io.papermc.crumple.Crumple;
 import java.net.InetSocketAddress;
 import java.util.Collection;
 import java.util.Map;
@@ -123,7 +123,7 @@ public final class ConnectionManager {
 
   public void logChannelInformation() {
     LOGGER.info("Connections will use {} channels, {} compression, {} ciphers", this.transportType,
-        Natives.compress.getLoadedVariant(), Natives.cipher.getLoadedVariant());
+        Crumple.compress().name(), Crumple.cipher().name());
   }
 
   /**

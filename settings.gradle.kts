@@ -28,7 +28,6 @@ rootProject.name = "conduit"
 
 sequenceOf(
     "api",
-    "native",
     "proxy",
     "bootstrap",
 ).forEach {

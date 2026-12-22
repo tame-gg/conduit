@@ -33,7 +33,7 @@ fi
 # ── 2. Copy upstream source into our project tree ────────────────────────────
 echo "==> Syncing upstream source files..."
 
-for module in api native proxy bootstrap permission-integration build-logic config; do
+for module in api proxy bootstrap permission-integration build-logic config; do
   if [[ -d "$UPSTREAM_DIR/$module" ]]; then
     rsync -a --delete \
       --exclude='**/KnownPacksPacket.java' \
@@ -44,6 +44,9 @@ for module in api native proxy bootstrap permission-integration build-logic conf
       "$UPSTREAM_DIR/$module/" "$ROOT_DIR/$module/"
   fi
 done
+
+# Upstream dropped its native module in favour of PaperMC/crumple; clear the copy older setups left.
+rm -rf "$ROOT_DIR/native"
 
 # Copy upstream-owned Gradle support files into the generated working tree.
 for f in gradlew gradlew.bat gradle HEADER.txt HEADER-CTD.txt; do

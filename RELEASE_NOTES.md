@@ -1,3 +1,16 @@
+# Conduit 1.8.3
+
+## Fixed
+
+- **Seamless server switches no longer disconnect players on Minecraft 26.3, 26.4 and 26.4.1.**
+  With `seamless-server-switches` on, these players were dropped with "An internal error occurred in
+  your connection" when they changed servers. The option is off by default, and networks that leave
+  it off were not affected.
+- Entity and scoreboard tracking for seamless switches now covers clients up to 26.4.1. It stopped
+  at 26.2 before.
+
+---
+
 # Conduit 1.8.2
 
 ## Changed

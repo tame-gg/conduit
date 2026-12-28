@@ -4,7 +4,7 @@ All changes relative to upstream `GemstoneGG/Velocity-CTD @ dev/4.0.0`.
 
 ---
 
-## Unreleased
+## 1.8.3 — Seamless switches on Minecraft 26.3 and newer
 
 ### Fixed — seamless switches on Minecraft 26.3, 26.4 and 26.4.1
 

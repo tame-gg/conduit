@@ -4,6 +4,23 @@ All changes relative to upstream `GemstoneGG/Velocity-CTD @ dev/4.0.0`.
 
 ---
 
+## Unreleased
+
+### Fixed — seamless switches on Minecraft 26.3, 26.4 and 26.4.1
+
+* **A seamless switch disconnected 26.3+ clients.** The switch writes some packets itself (game mode,
+  entity removal, effect and metadata resets), and those were capped at 26.2, so the proxy had no id
+  to encode them with and dropped the player with "An internal error occurred in your connection".
+  All of Conduit's entity and scoreboard packets now have their 26.3 and 26.4 ids. Only networks that
+  turned on `seamless-server-switches` were affected.
+* Two packets that carry an entity id are new and are rewritten to the client's own id like the
+  others: arm swings (`swing_animation`, 26.3) and impulses (`add_entity_motion`, 26.4). Without
+  this, knockback sent as an impulse would miss the player after a seamless switch.
+* `SeamlessSwitchPacketIdsTest` checks every tracked packet against Mojang's ids and fails when
+  upstream adds a Minecraft version, so the ids cannot fall behind unnoticed again.
+
+---
+
 ## 1.8.2 — Minecraft 26.4.1
 
 ### Changed — updated to upstream `dev/4.0.0` @ `ff80d68`

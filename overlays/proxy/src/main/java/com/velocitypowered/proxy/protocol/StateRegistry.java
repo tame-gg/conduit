@@ -47,7 +47,6 @@ import static com.velocitypowered.api.network.ProtocolVersion.MINECRAFT_1_8;
 import static com.velocitypowered.api.network.ProtocolVersion.MINECRAFT_1_9;
 import static com.velocitypowered.api.network.ProtocolVersion.MINECRAFT_1_9_4;
 import static com.velocitypowered.api.network.ProtocolVersion.MINECRAFT_26_1;
-import static com.velocitypowered.api.network.ProtocolVersion.MINECRAFT_26_2;
 import static com.velocitypowered.api.network.ProtocolVersion.MINECRAFT_26_3;
 import static com.velocitypowered.api.network.ProtocolVersion.MINECRAFT_26_4;
 import static com.velocitypowered.api.network.ProtocolVersion.MINIMUM_VERSION;
@@ -59,6 +58,7 @@ import static com.velocitypowered.proxy.protocol.ProtocolUtils.Direction.SERVERB
 
 import com.velocitypowered.api.network.ProtocolState;
 import com.velocitypowered.api.network.ProtocolVersion;
+import com.velocitypowered.proxy.protocol.packet.AddEntityMotionPacket;
 import com.velocitypowered.proxy.protocol.packet.AvailableCommandsPacket;
 import com.velocitypowered.proxy.protocol.packet.BossBarPacket;
 import com.velocitypowered.proxy.protocol.packet.BundleDelimiterPacket;
@@ -113,6 +113,7 @@ import com.velocitypowered.proxy.protocol.packet.SpawnEntityPacket;
 import com.velocitypowered.proxy.protocol.packet.StatusPingPacket;
 import com.velocitypowered.proxy.protocol.packet.StatusRequestPacket;
 import com.velocitypowered.proxy.protocol.packet.StatusResponsePacket;
+import com.velocitypowered.proxy.protocol.packet.SwingAnimationPacket;
 import com.velocitypowered.proxy.protocol.packet.TabCompleteRequestPacket;
 import com.velocitypowered.proxy.protocol.packet.TabCompleteResponsePacket;
 import com.velocitypowered.proxy.protocol.packet.TransferPacket;
@@ -456,22 +457,32 @@ public enum StateRegistry {
 
       clientbound.register(
           SpawnEntityPacket.class, SpawnEntityPacket::new,
-          map(0x01, MINECRAFT_1_20_2, MINECRAFT_26_2, false));
+          map(0x01, MINECRAFT_1_20_2, false));
       clientbound.register(
           EntityAnimationPacket.class, EntityAnimationPacket::new,
           map(0x03, MINECRAFT_1_20_2, false),
-          map(0x02, MINECRAFT_1_21_5, MINECRAFT_26_2, false));
+          map(0x02, MINECRAFT_1_21_5, false),
+          map(0x03, MINECRAFT_26_4, false));
+      clientbound.register(
+          SwingAnimationPacket.class, SwingAnimationPacket::new,
+          map(0x7B, MINECRAFT_26_3, false),
+          map(0x7C, MINECRAFT_26_4, false));
+      clientbound.register(
+          AddEntityMotionPacket.class, AddEntityMotionPacket::new,
+          map(0x02, MINECRAFT_26_4, false));
       clientbound.register(
           DamageEventPacket.class, DamageEventPacket::new,
           map(0x19, MINECRAFT_1_20_2, false),
           map(0x1A, MINECRAFT_1_20_5, false),
-          map(0x19, MINECRAFT_1_21_5, MINECRAFT_26_2, false));
+          map(0x19, MINECRAFT_1_21_5, false),
+          map(0x1A, MINECRAFT_26_4, false));
       clientbound.register(
           EntityEventPacket.class, EntityEventPacket::new,
           map(0x1D, MINECRAFT_1_20_2, false),
           map(0x1F, MINECRAFT_1_20_5, false),
           map(0x1E, MINECRAFT_1_21_5, false),
-          map(0x22, MINECRAFT_1_21_9, MINECRAFT_26_2, false));
+          map(0x22, MINECRAFT_1_21_9, false),
+          map(0x23, MINECRAFT_26_4, false));
       clientbound.register(
           HurtAnimationPacket.class, HurtAnimationPacket::new,
           map(0x22, MINECRAFT_1_20_2, false),
@@ -479,7 +490,9 @@ public enum StateRegistry {
           map(0x25, MINECRAFT_1_21_2, false),
           map(0x24, MINECRAFT_1_21_5, false),
           map(0x29, MINECRAFT_1_21_9, false),
-          map(0x2A, MINECRAFT_26_1, MINECRAFT_26_2, false));
+          map(0x2A, MINECRAFT_26_1, false),
+          map(0x2B, MINECRAFT_26_3, false),
+          map(0x2C, MINECRAFT_26_4, false));
       clientbound.register(
           EntityMetadataPacket.class, EntityMetadataPacket::new,
           map(0x54, MINECRAFT_1_20_2, false),
@@ -488,7 +501,9 @@ public enum StateRegistry {
           map(0x5D, MINECRAFT_1_21_2, false),
           map(0x5C, MINECRAFT_1_21_5, false),
           map(0x61, MINECRAFT_1_21_9, false),
-          map(0x63, MINECRAFT_26_1, MINECRAFT_26_2, false));
+          map(0x63, MINECRAFT_26_1, false),
+          map(0x65, MINECRAFT_26_3, false),
+          map(0x66, MINECRAFT_26_4, false));
       clientbound.register(
           EntityVelocityPacket.class, EntityVelocityPacket::new,
           map(0x56, MINECRAFT_1_20_2, false),
@@ -497,7 +512,9 @@ public enum StateRegistry {
           map(0x5F, MINECRAFT_1_21_2, false),
           map(0x5E, MINECRAFT_1_21_5, false),
           map(0x63, MINECRAFT_1_21_9, false),
-          map(0x65, MINECRAFT_26_1, MINECRAFT_26_2, false));
+          map(0x65, MINECRAFT_26_1, false),
+          map(0x67, MINECRAFT_26_3, false),
+          map(0x68, MINECRAFT_26_4, false));
       clientbound.register(
           BossBarPacket.class,
           BossBarPacket::new,
@@ -650,7 +667,9 @@ public enum StateRegistry {
           map(0x22, MINECRAFT_1_20_5, false),
           map(0x23, MINECRAFT_1_21_2, false),
           map(0x22, MINECRAFT_1_21_5, false),
-          map(0x26, MINECRAFT_1_21_9, MINECRAFT_26_2, false));
+          map(0x26, MINECRAFT_1_21_9, false),
+          map(0x27, MINECRAFT_26_3, false),
+          map(0x28, MINECRAFT_26_4, false));
       clientbound.register(
           JoinGamePacket.class,
           JoinGamePacket::new,
@@ -707,7 +726,9 @@ public enum StateRegistry {
           map(0x47, MINECRAFT_1_21_2, false),
           map(0x46, MINECRAFT_1_21_5, false),
           map(0x4B, MINECRAFT_1_21_9, false),
-          map(0x4D, MINECRAFT_26_1, MINECRAFT_26_2, false));
+          map(0x4D, MINECRAFT_26_1, false),
+          map(0x4E, MINECRAFT_26_3, false),
+          map(0x4F, MINECRAFT_26_4, false));
       clientbound.register(
           RemoveEntityEffectPacket.class, RemoveEntityEffectPacket::new,
           map(0x41, MINECRAFT_1_20_2, false),
@@ -715,7 +736,9 @@ public enum StateRegistry {
           map(0x48, MINECRAFT_1_21_2, false),
           map(0x47, MINECRAFT_1_21_5, false),
           map(0x4C, MINECRAFT_1_21_9, false),
-          map(0x4E, MINECRAFT_26_1, MINECRAFT_26_2, false));
+          map(0x4E, MINECRAFT_26_1, false),
+          map(0x4F, MINECRAFT_26_3, false),
+          map(0x50, MINECRAFT_26_4, false));
       clientbound.register(
           ScoreboardObjectivePacket.class, ScoreboardObjectivePacket::new,
           map(0x5A, MINECRAFT_1_20_2, false),
@@ -724,7 +747,9 @@ public enum StateRegistry {
           map(0x64, MINECRAFT_1_21_2, false),
           map(0x63, MINECRAFT_1_21_5, false),
           map(0x68, MINECRAFT_1_21_9, false),
-          map(0x6A, MINECRAFT_26_1, MINECRAFT_26_2, false));
+          map(0x6A, MINECRAFT_26_1, false),
+          map(0x6C, MINECRAFT_26_3, false),
+          map(0x6D, MINECRAFT_26_4, false));
       clientbound.register(
           ScoreboardTeamPacket.class, ScoreboardTeamPacket::new,
           map(0x5C, MINECRAFT_1_20_2, false),
@@ -733,7 +758,9 @@ public enum StateRegistry {
           map(0x67, MINECRAFT_1_21_2, false),
           map(0x66, MINECRAFT_1_21_5, false),
           map(0x6B, MINECRAFT_1_21_9, false),
-          map(0x6D, MINECRAFT_26_1, MINECRAFT_26_2, false));
+          map(0x6D, MINECRAFT_26_1, false),
+          map(0x6F, MINECRAFT_26_3, false),
+          map(0x70, MINECRAFT_26_4, false));
       clientbound.register(
           UpdateAttributesPacket.class, UpdateAttributesPacket::new,
           map(0x6D, MINECRAFT_1_20_2, false),
@@ -741,7 +768,9 @@ public enum StateRegistry {
           map(0x75, MINECRAFT_1_20_5, false),
           map(0x7C, MINECRAFT_1_21_2, false),
           map(0x81, MINECRAFT_1_21_9, false),
-          map(0x83, MINECRAFT_26_1, MINECRAFT_26_2, false));
+          map(0x83, MINECRAFT_26_1, false),
+          map(0x86, MINECRAFT_26_3, false),
+          map(0x87, MINECRAFT_26_4, false));
       clientbound.register(
           EntityEffectPacket.class, EntityEffectPacket::new,
           map(0x6E, MINECRAFT_1_20_2, false),
@@ -749,7 +778,9 @@ public enum StateRegistry {
           map(0x76, MINECRAFT_1_20_5, false),
           map(0x7D, MINECRAFT_1_21_2, false),
           map(0x82, MINECRAFT_1_21_9, false),
-          map(0x84, MINECRAFT_26_1, MINECRAFT_26_2, false));
+          map(0x84, MINECRAFT_26_1, false),
+          map(0x87, MINECRAFT_26_3, false),
+          map(0x88, MINECRAFT_26_4, false));
       clientbound.register(
           RemoveResourcePackPacket.class,
           RemoveResourcePackPacket::new,
